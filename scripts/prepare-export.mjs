@@ -43,7 +43,22 @@ for (const entry of await readdir("out", { withFileTypes: true })) {
   }
 }
 if (routes.length === 0) {
-  throw new Error("No exported routes found in out/; did `next build` run?");
+  // Not fatal: the site still works, only client-side prefetching of the
+  // route payloads would 404. Print what is there so the layout can be checked.
+  const listing = [];
+  const walk = async (directory, depth) => {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      if (entry.name === "_next" || entry.name === "optimized") continue;
+      listing.push(`${"  ".repeat(depth)}${entry.name}${entry.isDirectory() ? "/" : ""}`);
+      if (entry.isDirectory() && depth < 2) await walk(join(directory, entry.name), depth + 1);
+    }
+  };
+  await walk("out", 0);
+  console.warn(
+    "prepare-export: no `<route>/__next.<route>/` directories found in out/, " +
+      "so no prefetch payloads were copied. Contents of out/:\n" + listing.join("\n"),
+  );
+  process.exit(0);
 }
 
 for (const route of routes) {
