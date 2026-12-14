@@ -68,9 +68,6 @@ Extract reusable stateful logic into custom hooks.
 // src/hooks/useIsMobile.ts
 export function useIsMobile(breakpoint: number = 768): boolean;
 
-// src/hooks/useImageLoading.ts
-export function useImageLoading();
-
 // src/hooks/useGestures.ts
 export function useSwipeDown();
 export function useZoomState();
@@ -106,7 +103,6 @@ Centralize type definitions in `/src/types/`.
 export interface Artwork { ... }
 export interface TvorbaItem { ... }
 export interface ArtworkFilters { ... }
-export type ImageLoadStates = { ... }
 ```
 
 ### Rationale

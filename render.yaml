@@ -1,0 +1,33 @@
+services:
+  - type: web
+    runtime: static
+    name: tereza-zichova
+    buildCommand: python3 -m pip install --upgrade --target .python-deps -r requirements-images.txt && PYTHONPATH=.python-deps python3 scripts/optimize_images.py && npm ci && npm run build
+    staticPublishPath: out
+    envVars:
+      - key: NODE_VERSION
+        value: 22.23.1
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+    routes:
+      - type: rewrite
+        source: /cv
+        destination: /cv.html
+      - type: rewrite
+        source: /cv/
+        destination: /cv.html
+      - type: rewrite
+        source: /tvorba
+        destination: /tvorba.html
+      - type: rewrite
+        source: /tvorba/
+        destination: /tvorba.html
+    headers:
+      - path: /optimized/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      - path: /_next/static/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable

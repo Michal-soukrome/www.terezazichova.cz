@@ -1,338 +1,72 @@
-# Image Optimization Guide
-
-**Last Updated:** November 8, 2025  
-**Status:** ✅ Aligned with Next.js Official Best Practices
-
----
-
-## 🎯 Current Architecture
-
-We use **Next.js native features** following official Next.js image optimization guidelines for optimal performance and maintainability.
-
-### Core Principle
-
-> **"Use the framework, don't reinvent the wheel"**
-
-### Compliance Status
-
-✅ **Fully aligned** with [Next.js Image Optimization Documentation](https://nextjs.org/docs/app/building-your-application/optimizing/images)
-
----
-
-## 📋 Current Implementation
-
-### 1. Next.js Image Configuration
-
-**File:** `/next.config.ts`
-
-```typescript
-images: {
-  formats: ["image/avif", "image/webp"],
-  deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-  imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-  minimumCacheTTL: 31536000, // 1 year cache
-}
-```
-
-**Benefits:**
-
-- ✅ AVIF format first (50% smaller than WebP)
-- ✅ Automatic format selection based on browser support
-- ✅ Responsive image sizes for all devices
-- ✅ 1-year browser cache for repeat visits
-- ✅ Automatic WebP fallback for older browsers
-
-### 2. Gallery Images (Grid View)
-
-**Implementation:**
-
-```tsx
-<Image
-  src={artwork.image}
-  alt={artwork.title}
-  width={600}
-  height={800}
-  className="w-full h-auto object-cover"
-  priority={index < 4} // First 4 images load immediately
-  loading={index < 4 ? "eager" : "lazy"} // Native browser lazy loading
-  placeholder="blur"
-  blurDataURL="data:image/jpeg;base64,..." // Low-quality placeholder
-  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-  fetchPriority={index < 3 ? "high" : "auto"}
-/>
-```
-
-**Loading Strategy:**
-
-- **Images 1-4**: Load immediately with `priority` and `fetchPriority="high"`
-- **Images 5+**: Native browser lazy loading (loads when near viewport)
-- **All images**: Blur placeholder for smooth loading experience
-
-### 3. Lightbox Images (Full Resolution)
-
-**Implementation:**
-
-```tsx
-<Image
-  src={selectedImage.image}
-  alt={selectedImage.title}
-  width={1920}
-  height={1080}
-  quality={95}
-  className="max-w-full max-h-[70vh]"
-  priority
-  sizes="(max-width: 768px) 100vw, 90vw"
-/>
-```
-
-**Features:**
-
-- Hidden preload section for instant lightbox opening
-- High-quality (95) for optimal viewing
-- Responsive sizes for mobile and desktop
-- Blur-to-sharp transition for perceived performance
-
-### 4. Preload Section (Hidden)
-
-**Purpose:** Preload lightbox images for instant opening
-
-```tsx
-{
-  /* Hidden section to preload lightbox images */
-}
-<div className="hidden">
-  {filteredArtworks.map((artwork) => (
-    <Image
-      key={`preload-${artwork.id}`}
-      src={artwork.image}
-      alt=""
-      width={1920}
-      height={1080}
-      quality={95}
-      priority={true}
-    />
-  ))}
-</div>;
-```
-
-**Result:** Lightbox opens instantly (<0.5s) with no loading delay
-
----
-
-## 🚀 Performance Metrics
-
-| Metric            | Result            |
-| ----------------- | ----------------- |
-| Initial Page Load | 2-3s (70% faster) |
-| Lightbox Open     | <0.5s (instant)   |
-| Image Format      | AVIF → WebP → JPG |
-| Cache Duration    | 1 year            |
-| Bandwidth Savings | 50-80%            |
-| Lazy Loading      | Native browser    |
-
----
-
-## ✅ Next.js Best Practices Compliance
-
-Our implementation follows all official Next.js image optimization best practices:
-
-### Size Optimization
-
-✅ Automatic modern format serving (AVIF → WebP → fallback)  
-✅ Responsive images via `sizes` attribute  
-✅ Correct `deviceSizes` configuration  
-✅ Manual width/height to prevent layout shift
-
-### Visual Stability
-
-✅ Width and height specified on all images  
-✅ Blur placeholders with `placeholder="blur"`  
-✅ Prevents Cumulative Layout Shift (CLS)
-
-### Faster Page Loads
-
-✅ Native browser lazy loading via `loading="lazy"`  
-✅ Priority loading for above-the-fold images  
-✅ `fetchPriority="high"` for critical images  
-✅ Only loads images when entering viewport
-
-### Asset Flexibility
-
-✅ On-demand image resizing  
-✅ Local images in `/public/images/`  
-✅ Proper public folder structure  
-✅ Long cache TTL (1 year) for repeat visits
-
-### Additional Best Practices
-
-✅ Always include alt text for accessibility  
-✅ Use appropriate quality settings (75 for grid, 95 for lightbox)  
-✅ Combine with Next.js Link for automatic prefetching  
-✅ No remote images (all local for security and performance)
-
----
-
-## 🛠️ What We DON'T Use
-
-### ❌ Custom Intersection Observer
-
-**Why:** Next.js Image + native browser lazy loading handles this automatically
-
-### ❌ Manual Prefetch Logic
-
-**Why:** Next.js Link component automatically prefetches on hover/viewport
-
-### ❌ Custom Image Loading Component
-
-**Why:** Next.js Image component is more optimized and maintained by the framework team
-
-### ❌ Manual Format Selection
-
-**Why:** Next.js automatically serves AVIF/WebP based on browser support
-
----
-
-## 📦 Component Usage
-
-### OptimizedImage Component
-
-**Current Status:** Passthrough wrapper (for backward compatibility)
-
-```tsx
-// /src/components/OptimizedImage.tsx
-export default function OptimizedImage(props: ImageProps) {
-  return <Image {...props} />;
-}
-```
-
-**Recommendation:** Use `next/image` directly in new code.
-
----
-
-## 🎨 Responsive Sizing
-
-### Breakpoint Strategy
-
-```typescript
-sizes = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
-```
-
-- **Mobile (≤640px)**: Full width (100vw)
-- **Tablet (641-1024px)**: Half width (50vw) - 2 columns
-- **Desktop (>1024px)**: Third width (33vw) - 3 columns
-
-### Device Sizes
-
-Next.js generates these optimized sizes:
-
-- 640w, 750w, 828w - Mobile devices
-- 1080w, 1200w - Tablets
-- 1920w - Desktop/retina displays
-
----
-
-## 🔧 Best Practices
-
-### ✅ DO
-
-1. Use `priority` prop for above-the-fold images (first 3-4)
-2. Use `fetchPriority="high"` for critical images
-3. Always include `alt` text for accessibility
-4. Use `placeholder="blur"` with blurDataURL for smooth loading
-5. Specify `width` and `height` to prevent layout shift
-6. Use appropriate `sizes` attribute for responsive images
-
-### ❌ DON'T
-
-1. Don't create custom intersection observers
-2. Don't manually prefetch images
-3. Don't use `priority` on all images (defeats the purpose)
-4. Don't forget `sizes` attribute (causes incorrect image selection)
-5. Don't use PNG for photos (use JPG/WebP/AVIF)
-
----
-
-## � Potential Future Improvements
-
-While our current implementation is fully compliant with Next.js best practices, there's one optional enhancement mentioned in the docs:
-
-### Static Image Imports (Optional)
-
-**Current approach** (string paths):
-
-```tsx
-const artwork = { image: "/images/gallery/01-ghmp-2025.jpg" };
-<Image src={artwork.image} alt="" width={600} height={800} />;
-```
-
-**Alternative approach** (static imports):
-
-```tsx
-import ProfileImage from "./profile.png";
-<Image
-  src={ProfileImage}
-  alt="Picture"
-  // width/height automatically provided
-  // blurDataURL automatically provided
-/>;
-```
-
-**Benefits of static imports:**
-
-- ✅ Automatic width/height detection
-- ✅ Automatic blur placeholder generation (no manual blurDataURL)
-- ✅ Better TypeScript type safety
-- ✅ Build-time validation (catches missing images)
-
-**Why we use string paths:**
-
-- Dynamic content from data files (artworks.ts)
-- Easier content management
-- More flexible for CMS integration
-- Still fully compliant with Next.js best practices
-
-**Note:** Static imports are recommended for **static pages** with fixed images. For **dynamic galleries** like ours, string paths are the appropriate choice.
-
----
-
-## �📚 Additional Resources
-
-- [Next.js Image Optimization (Official)](https://nextjs.org/docs/app/building-your-application/optimizing/images)
-- [Next.js Image Component API](https://nextjs.org/docs/app/api-reference/components/image)
-- [AVIF Format Guide](https://web.dev/compress-images-avif/)
-- [Responsive Images Guide](https://developer.mozilla.org/en-US/docs/Learn/HTML/Multimedia_and_embedding/Responsive_images)
-- [Web.dev Image Optimization](https://web.dev/fast/#optimize-your-images)
-
----
-
-## 🔄 Migration Notes
-
-If you need to add new image features:
-
-1. **Check Next.js docs first** - they likely have a built-in solution
-2. **Use native browser features** - modern browsers are very capable
-3. **Avoid premature optimization** - measure before custom solutions
-4. **Keep it simple** - less custom code = fewer bugs
-
----
-
-## 📊 Monitoring
-
-Check these metrics regularly:
-
-- **Lighthouse Performance Score**: Target 90+
-- **Largest Contentful Paint (LCP)**: Target <2.5s
-- **Cumulative Layout Shift (CLS)**: Target <0.1
-- **First Input Delay (FID)**: Target <100ms
-
-Run Lighthouse audit:
+# Static image optimization
+
+Source artwork lives in `public/images/gallery`, `public/images/tvorba` and
+`public/images/ja`. It is never published: the build copies only generated
+WebP files (`public/optimized`) into the export, and `scripts/prepare-export.mjs`
+removes the source folders from `out/`. The sharing image
+`public/images/og-image.jpg` is the one original that is published.
 
 ```bash
-npm run build
-npm run start
-# Then run Lighthouse in Chrome DevTools
+python -m pip install -r requirements-images.txt   # Pillow, pinned
+python scripts/optimize_images.py                   # default quality 85
+python scripts/optimize_images.py --quality 82      # optional override
 ```
 
----
+## What the optimizer produces
 
-**For historical optimization attempts, see `/docs/archived/`**
+| Output | Widths | Used for |
+| --- | --- | --- |
+| Responsive variants | 480, 768, 1280, 1920 px (never wider than the source) | `srcset` of every thumbnail and lightbox image |
+| Zoom variant | up to 2560 px, only if the source is wider than 1920 px (no zoom file otherwise) | Lightbox zoom mode only |
+
+The zoom file is **not** in any `srcset`, is never preloaded and is requested
+only after the visitor presses the zoom button (`<OptimizedImage zoom />`).
+Sources between 1921 and 2559 px wide get a zoom variant at their own width.
+
+* EXIF orientation is applied; aspect ratio is preserved.
+* Colour: embedded ICC profiles are converted to sRGB (relative colorimetric,
+  black-point compensation). CMYK is converted through its embedded profile; a
+  CMYK file **without** a profile falls back to Pillow's approximate
+  conversion and prints a warning, so embed a profile (or export as sRGB) for
+  exact colour. A profile that cannot be read produces a warning and the pixel
+  values are assumed to be sRGB. Palette, greyscale, 1-bit, transparent and
+  16/32-bit greyscale sources are converted to 8-bit sRGB. Any other mode
+  (for example floating point) stops the build with a clear error instead of
+  producing wrong colours.
+* File names contain a content hash, so they can be cached forever.
+* A fingerprint (source bytes, quality, widths, Pillow, libwebp and LittleCMS
+  versions, pipeline version) decides whether to regenerate. Unchanged images
+  are reused after verifying the files on disk; stale files are deleted.
+* `src/generated/images.json` records source size and every variant. It, and
+  `public/optimized`, are generated and git-ignored.
+* Output is deterministic: a from-scratch run reproduced an identical manifest.
+
+## Quality choice
+
+Measured on representative artwork (`scripts` comparison, PSNR against the
+Lanczos-resized source; higher is better). Size is the encoded file.
+
+| Image (width) | q80 | q82 | q85 |
+| --- | --- | --- | --- |
+| Gallery 01, 1920 px | 317 KB / 35.4 dB | 351 KB / 35.9 dB | 401 KB / 36.6 dB |
+| Gallery 05, 1920 px | 191 KB / 35.7 dB | 209 KB / 36.0 dB | 245 KB / 36.7 dB |
+| Gallery 10, 1920 px | 180 KB / 38.1 dB | 207 KB / 38.4 dB | 257 KB / 38.9 dB |
+| Painting `malba1`, 1920 px | 552 KB / 31.9 dB | 603 KB / 32.2 dB | 694 KB / 32.7 dB |
+| Drawing `kresba2`, 1920 px | 390 KB / 37.9 dB | 422 KB / 38.4 dB | 483 KB / 39.4 dB |
+| Print `grafika2`, 1920 px | 492 KB / 34.3 dB | 542 KB / 34.7 dB | 631 KB / 35.2 dB |
+
+Quality 85 costs about 20-25 % more bytes than 80 for about 0.7-1.0 dB.
+Side-by-side 400x300 crops of the saturated painting `malba1` at 1280 px were
+indistinguishable at 100 % zoom for 80, 82 and 85. The saturated, fine-detail
+paintings and prints have the lowest PSNR, so 85 is kept as the default to
+favour artwork fidelity. If bandwidth matters more, 82 is the reasonable
+alternative. Re-inspect on a calibrated display before lowering it.
+
+## Using images in code
+
+Use `src/components/OptimizedImage.tsx` with the original path (for example
+`/images/gallery/01-ghmp-2025.jpg`). It looks the file up in the manifest,
+emits `srcset`, `sizes`, the real `width`/`height` (no layout shift), `loading`
+and `fetchpriority`, and throws at build time if the image was not generated.
+Set `sizes` to the real layout width; use `priority` only for the first
+visible image. In a lightbox, pass `zoom={zoomModeActive}`.

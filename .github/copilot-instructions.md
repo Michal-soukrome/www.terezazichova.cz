@@ -1,10 +1,10 @@
 This is a Next.js artist portfolio application with the following stack:
 
-- Next.js 14+ with App Router
+- Next.js 16 with App Router, static export (`output: "export"`) hosted on Render
 - React with TypeScript
 - Tailwind CSS for styling
 - Framer Motion for animations
-- Optimized image handling with Next.js Image component
+- Images: build-time WebP variants (scripts/optimize_images.py) rendered by src/components/OptimizedImage.tsx; never use next/image or /_next/image
 
 Key features:
 
@@ -12,7 +12,6 @@ Key features:
 - Responsive design
 - Image optimization and lazy loading
 - Artist portfolio sections
-- Contact form
 - SEO optimization
 
 Development guidelines:

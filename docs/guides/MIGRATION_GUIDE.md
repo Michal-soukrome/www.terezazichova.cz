@@ -1,5 +1,8 @@
 # Migration Guide: Legacy to Feature-Based Architecture
 
+> **Outdated (December 2026):** this proposal predates the Render static-export migration. `ImageGallery`, `LoadingLink`, `RoutePreloader`, `SimpleRouteLoader`, `useImageLoading` and `lib/images.ts` no longer exist; images are rendered by `src/components/OptimizedImage.tsx`. Treat the file moves below as an unexecuted idea, not current structure.
+
+
 **Status:** 🚧 Gradual Migration in Progress  
 **Approach:** Migrate as you touch files (no big bang refactor)
 

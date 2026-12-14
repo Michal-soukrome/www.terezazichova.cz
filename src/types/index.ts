@@ -28,13 +28,7 @@ export interface TvorbaItem {
   year: number | null;
 }
 
-/**
- * Image loading state
- * Tracks which images have loaded
- */
-export type ImageLoadStates = {
-  [key: number]: boolean;
-};
+
 
 /**
  * Filter types for artwork galleries

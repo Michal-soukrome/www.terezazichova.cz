@@ -1,174 +1,86 @@
-# Artist Portfolio
+# Tereza Zichová portfolio
 
-A modern, responsive portfolio website built with Next.js, showcasing artistic works through an optimized image gallery. Perfect for artists, photographers, and creative professionals.
+Next.js portfolio with the routes `/`, `/cv`, and `/tvorba`. The galleries,
+filters and lightboxes run in the browser; there is no contact form or server API.
 
-## ✨ Features
+## Development
 
-- **Responsive Image Gallery** - Masonry layout with filtering by category
-- **Image Optimization** - Automatic WebP conversion and lazy loading
-- **Interactive Lightbox** - Full-screen image viewing with detailed information
-- **Smooth Animations** - Framer Motion powered transitions and effects
-- **Contact Form** - React Hook Form with validation
-- **SEO Optimized** - Built-in Next.js SEO features
-- **Mobile-First Design** - Tailwind CSS responsive design
-- **TypeScript** - Full type safety and better development experience
-
-## 🛠️ Tech Stack
-
-- **Framework**: Next.js 14+ with App Router
-- **Styling**: Tailwind CSS
-- **Animations**: Framer Motion
-- **Forms**: React Hook Form
-- **Icons**: Lucide React
-- **Language**: TypeScript
-- **Image Optimization**: Next.js Image component with Sharp
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- npm, yarn, or pnpm
-
-### Installation
-
-1. Clone the repository:
+Requires Node.js 20.9 or newer, Python 3.10 or newer and npm.
 
 ```bash
-git clone <repository-url>
-cd artist-portfolio
-```
-
-2. Install dependencies:
-
-```bash
-npm install
-# or
-yarn install
-# or
-pnpm install
-```
-
-3. Start the development server:
-
-```bash
+npm ci
+python -m pip install -r requirements-images.txt
+python scripts/optimize_images.py
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser
+Run the optimizer again after changing artwork or changing its quality:
+`npm run images` (or `python scripts/optimize_images.py --quality 85`). Originals stay in
+`public/images`; generated files and the manifest are ignored by Git.
+See [Image optimization](docs/guides/IMAGE_OPTIMIZATION.md) for details.
 
-## 📁 Project Structure
+## Checks
 
-```
-src/
-├── app/                    # Next.js App Router pages
-│   ├── about/             # About page
-│   ├── contact/           # Contact page
-│   ├── gallery/           # Gallery page
-│   ├── globals.css        # Global styles
-│   ├── layout.tsx         # Root layout
-│   └── page.tsx           # Homepage
-├── components/            # Reusable React components
-│   ├── ContactForm.tsx    # Contact form with validation
-│   ├── Footer.tsx         # Site footer
-│   ├── Header.tsx         # Navigation header
-│   └── ImageGallery.tsx   # Gallery with filtering & lightbox
+```bash
+npm run lint        # 0 errors; a few unused-variable warnings remain
+npx tsc --noEmit
+npm test            # export-step and image-pipeline tests (Node + Python)
+npm run build && npm run serve:export   # http://localhost:4173
 ```
 
-## 🎨 Customization
+`serve:export` serves `out/` with Render's route rewrites and a real 404, so
+it shows what the static host will do.
 
-### Adding Artwork
+## Production and Render
 
-Edit the `artworks` array in `src/app/galerie/page.tsx`:
-
-```typescript
-const artworks = [
-  {
-    id: 1,
-    title: "Your Artwork Title",
-    category: "digital", // digital, photography, traditional
-    image: "/path/to/image.jpg",
-    description: "Artwork description",
-    year: 2024,
-  },
-  // Add more artworks...
-];
-```
-
-### Styling
-
-The project uses Tailwind CSS. Customize colors, fonts, and spacing in `tailwind.config.js`.
-
-### Content
-
-- Update artist information in `src/app/o-mne/page.tsx`
-- Modify contact details in `src/app/kontakt/page.tsx`
-- Change site metadata in `src/app/layout.tsx`
-
-## 🚀 Deployment
-
-### Vercel (Recommended)
-
-1. Push your code to GitHub
-2. Connect your repository to [Vercel](https://vercel.com)
-3. Deploy with zero configuration
-
-### Other Platforms
-
-Build the project:
+The site exports static files to `out`. Build locally after generating images:
 
 ```bash
 npm run build
-npm start
 ```
 
-## 📝 Scripts
+`npm start` is not used for a static export. Serve `out` with a static server
+that supports the route rewrites in `render.yaml`; do not use an SPA fallback.
+To deploy, create a Render **Blueprint** from this repository and choose the
+desired branch. Alternatively create a **Static Site** with:
 
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm start` - Start production server
-- `npm run lint` - Run ESLint
+- Build command: `python3 -m pip install --upgrade --target .python-deps -r requirements-images.txt && PYTHONPATH=.python-deps python3 scripts/optimize_images.py && npm ci && npm run build`
+- Publish directory: `out`
+- Environment: `NODE_VERSION=22.23.1`, `PYTHON_VERSION=3.12.10`,
+  `NEXT_TELEMETRY_DISABLED=1`.
+- Add the four route rewrites and the two cache headers from `render.yaml`
+  in the Render dashboard. No application secrets are required.
 
-## 🎯 Performance Features
+Test the Render-provided URL before moving the domain, using the
+[preview checklist](docs/guides/RENDER_DEPLOYMENT_CHECKLIST.md). In Render's custom-domain
+settings add `terezazichova.cz`; Render also handles the `www` redirect. When
+ready, follow Render's [current DNS instructions](https://render.com/docs/custom-domains)
+at the DNS provider, verify the domain, wait for the TLS certificate, and test
+both names and every route. Review existing DNS records first; do not remove
+email-related records. DNS has not been changed by this migration.
 
-- **Image Optimization**: Automatic WebP/AVIF conversion with Next.js Image
-- **Lazy Loading**: Native browser lazy loading for images
-- **Pinch-to-Zoom**: Gesture-based zoom in lightbox view
-- **Smart Gestures**: Intelligent swipe and zoom interaction handling
-- **Static Generation**: Pages are pre-rendered for optimal performance
-- **Bundle Optimization**: Automatic code splitting and tree shaking
+Keep the existing Vercel deployment and DNS records available until the Render
+site is verified. For rollback, restore the previous DNS records and wait for
+propagation; if deploying code back to Vercel, use the pre-migration commit
+and its original build configuration. Existing browser service workers may
+temporarily retain cached pages; reload online to pick up the replacement.
 
-## 📚 Documentation
+The production build fetches Google fonts and installs packages, so build
+network access is required. Render's included bandwidth/build quotas still
+apply. Google Tag Manager remains enabled; Vercel Analytics and Speed Insights
+are removed. Responsive variants go up to 1920 pixels; the lightbox zoom mode loads a
+separate variant of up to 2560 pixels, only on demand.
+The original social-sharing JPEG remains published at `/images/og-image.jpg`.
 
-Comprehensive guides are available in the [`/docs/guides`](./docs/guides) folder:
+## Checks
 
-**Architecture & Organization:**
+```bash
+python -m unittest discover -s scripts -p "test_*.py"
+node --test scripts/test-prepare-export.mjs
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-- **[Architecture Guide](./docs/guides/ARCHITECTURE.md)** - Core architectural decisions
-- **[Migration Guide](./docs/guides/MIGRATION_GUIDE.md)** - Feature-based architecture migration
-
-**Image Management:**
-
-- **[Image Optimization](./docs/guides/IMAGE_OPTIMIZATION.md)** - Next.js image optimization best practices
-- **[Image Organization](./docs/guides/IMAGE_ORGANIZATION.md)** - Scalable folder structure
-- **[Image Guide](./docs/guides/IMAGE_GUIDE.md)** - Adding and managing images
-
-**Features & Configuration:**
-
-- **[PWA Guide](./docs/guides/PWA_GUIDE.md)** - Progressive Web App setup
-- **[SEO Guide](./docs/guides/SEO_GUIDE.md)** - SEO optimization strategies
-
-**Project Info:**
-
-- **[Changelog](./CHANGELOG.md)** - Detailed history of all changes
-- **[Project Structure](./PROJECT_STRUCTURE.md)** - Complete file organization
-
-For a complete overview, see the [Documentation Index](./docs/README.md).
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
+See the [migration report](docs/guides/RENDER_MIGRATION.md),
+[PWA](docs/guides/PWA_GUIDE.md) and [SEO](docs/guides/SEO_GUIDE.md).

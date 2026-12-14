@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed - Render static-site migration (December 2026)
+
+- See docs/guides/RENDER_MIGRATION.md.
+
 ### Added - 2025-11-08 (Architecture Improvements)
 
 - **Feature-Based Architecture**: Created scalable folder structure

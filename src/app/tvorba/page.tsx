@@ -3,8 +3,9 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { X, ChevronLeft, ChevronRight, ZoomOut, ZoomIn } from "lucide-react";
-import Image from "next/image";
+import Image from "../../components/OptimizedImage";
 import dynamic from "next/dynamic";
+import type { ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 
 // Lazy load zoom component to avoid bloating initial bundle
 const TransformWrapper = dynamic(
@@ -88,13 +89,7 @@ export default function TvorbaPage() {
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(
     null
   );
-  const [imageLoadStates, setImageLoadStates] = useState<{
-    [key: number]: boolean;
-  }>({});
   const [lightboxImageLoaded, setLightboxImageLoaded] = useState(false);
-  const [preloadedImages, setPreloadedImages] = useState<Set<string>>(
-    new Set()
-  );
 
   // Swipe down to close state
   const [swipeDownOffset, setSwipeDownOffset] = useState(0);
@@ -102,8 +97,7 @@ export default function TvorbaPage() {
 
   // Zoom state - track if user explicitly activated zoom mode
   const [zoomModeActive, setZoomModeActive] = useState(false);
-  const [isZoomed, setIsZoomed] = useState(false);
-  const transformRef = useRef<any>(null);
+  const transformRef = useRef<ReactZoomPanPinchRef | null>(null);
 
   // Filtering state
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
@@ -121,7 +115,6 @@ export default function TvorbaPage() {
   useEffect(() => {
     if (transformRef.current && selectedImageIndex !== null) {
       transformRef.current.resetTransform();
-      setIsZoomed(false);
     }
   }, [selectedImageIndex]);
 
@@ -154,51 +147,32 @@ export default function TvorbaPage() {
   const selectedImage =
     selectedImageIndex !== null ? filteredItems[selectedImageIndex] : null;
 
-  // Preload all filtered images aggressively
-  useEffect(() => {
-    filteredItems.forEach((item) => {
-      if (!preloadedImages.has(item.image)) {
-        const img = document.createElement("img");
-        img.src = item.image;
-        img.onload = () => {
-          setPreloadedImages((prev) => new Set(prev).add(item.image));
-        };
-      }
-    });
-  }, [filteredItems, preloadedImages]);
-
-  // Preload adjacent images when lightbox opens
-  useEffect(() => {
-    if (selectedImageIndex !== null) {
-      // Preload previous and next images
-      const preloadIndexes = [
-        selectedImageIndex - 1,
-        selectedImageIndex,
-        selectedImageIndex + 1,
-      ].filter((i) => i >= 0 && i < filteredItems.length);
-
-      preloadIndexes.forEach((index) => {
-        const item = filteredItems[index];
-        if (item && !preloadedImages.has(item.image)) {
-          const img = document.createElement("img");
-          img.src = item.image;
-          img.onload = () => {
-            setPreloadedImages((prev) => new Set(prev).add(item.image));
-          };
-        }
-      });
-    }
-  }, [selectedImageIndex, filteredItems, preloadedImages]);
-
-  // Track image loading states
-  const handleImageLoad = (index: number) => {
-    setImageLoadStates((prev) => ({ ...prev, [index]: true }));
-  };
-
   // Track slide direction for animations
   const [slideDirection, setSlideDirection] = useState<"left" | "right">(
     "right"
   );
+
+  const navigateToPrevious = () => {
+    if (selectedImageIndex === null || filteredItems.length === 0) return;
+    setSlideDirection("left");
+    setLightboxImageLoaded(false);
+    const newIndex =
+      selectedImageIndex === 0
+        ? filteredItems.length - 1
+        : selectedImageIndex - 1;
+    setSelectedImageIndex(newIndex);
+  };
+
+  const navigateToNext = () => {
+    if (selectedImageIndex === null || filteredItems.length === 0) return;
+    setSlideDirection("right");
+    setLightboxImageLoaded(false);
+    const newIndex =
+      selectedImageIndex === filteredItems.length - 1
+        ? 0
+        : selectedImageIndex + 1;
+    setSelectedImageIndex(newIndex);
+  };
 
   // Keyboard navigation
   useEffect(() => {
@@ -229,28 +203,6 @@ export default function TvorbaPage() {
       return () => document.removeEventListener("keydown", handleKeyDown);
     }
   }, [selectedImageIndex, filteredItems.length]);
-
-  const navigateToPrevious = () => {
-    if (selectedImageIndex === null || filteredItems.length === 0) return;
-    setSlideDirection("left");
-    setLightboxImageLoaded(false);
-    const newIndex =
-      selectedImageIndex === 0
-        ? filteredItems.length - 1
-        : selectedImageIndex - 1;
-    setSelectedImageIndex(newIndex);
-  };
-
-  const navigateToNext = () => {
-    if (selectedImageIndex === null || filteredItems.length === 0) return;
-    setSlideDirection("right");
-    setLightboxImageLoaded(false);
-    const newIndex =
-      selectedImageIndex === filteredItems.length - 1
-        ? 0
-        : selectedImageIndex + 1;
-    setSelectedImageIndex(newIndex);
-  };
 
   // Touch gesture handlers for swipe down to close and horizontal navigation
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
@@ -341,15 +293,6 @@ export default function TvorbaPage() {
     };
   }, [selectedImageIndex]);
 
-  // Preload first few images
-  useEffect(() => {
-    tvorbaItems.slice(0, 4).forEach((item, index) => {
-      const img = new window.Image();
-      img.src = item.image;
-      img.onload = () => handleImageLoad(index);
-    });
-  }, []);
-
   return (
     <div className="min-h-screen py-5 lg:py-20 bg-white relative pb-safe">
       {/* Subtle grid background */}
@@ -374,27 +317,14 @@ export default function TvorbaPage() {
                 setLightboxImageLoaded(false);
               }}
             >
-              {/* Next.js Image with native lazy loading */}
               <Image
                 src={item.image}
                 alt={item.name || `${item.type} ${item.id}`}
-                width={600}
-                height={800}
-                className={`w-full h-auto object-cover transition-all duration-300 group-hover:scale-105 ${
-                  index === 0
-                    ? "opacity-100"
-                    : imageLoadStates[index]
-                    ? "opacity-100"
-                    : "opacity-0"
-                }`}
+                className="w-full h-auto object-cover transition-all duration-300 group-hover:scale-105"
                 priority={index === 0}
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchPriority={index === 0 ? "high" : "auto"}
-                onLoad={() => handleImageLoad(index)}
-                placeholder="blur"
-                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                quality={index === 0 ? 90 : 75}
+                sizes="(min-width: 1024px) calc((100vw - 20rem) * 0.9167 - 4rem), calc(100vw * 0.9167 - 1.5rem)"
               />
             </motion.div>
           ))}
@@ -445,7 +375,6 @@ export default function TvorbaPage() {
                           transformRef.current.resetTransform();
                         }
                         setZoomModeActive(false);
-                        setIsZoomed(false);
                       }}
                       className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors backdrop-blur-sm cursor-pointer"
                       aria-label="Resetovat přiblížení"
@@ -540,16 +469,6 @@ export default function TvorbaPage() {
                     : ""
                 }`}
               >
-                {!lightboxImageLoaded && (
-                  <Image
-                    src={selectedImage.image}
-                    alt="Načítání..."
-                    width={50}
-                    height={50}
-                    className="absolute inset-0 w-full h-full object-contain blur-2xl scale-110"
-                    quality={1}
-                  />
-                )}
                 {/* High-res lightbox image - zoom only when activated */}
                 {zoomModeActive ? (
                   <TransformWrapper
@@ -562,9 +481,6 @@ export default function TvorbaPage() {
                     panning={{ disabled: false }}
                     pinch={{ disabled: false }}
                     velocityAnimation={{ disabled: false }}
-                    onTransformed={(ref, state) => {
-                      setIsZoomed(state.scale > 1.01);
-                    }}
                   >
                     <TransformComponent
                       wrapperClass="!w-auto !h-auto"
@@ -576,13 +492,11 @@ export default function TvorbaPage() {
                           selectedImage.name ||
                           `${selectedImage.type} ${selectedImage.id}`
                         }
-                        width={1920}
-                        height={1080}
                         className={`max-w-full max-h-[90vh] object-contain transition-opacity duration-300 ${
                           lightboxImageLoaded ? "opacity-100" : "opacity-0"
                         }`}
                         priority
-                        quality={95}
+                        zoom
                         onLoad={() => setLightboxImageLoaded(true)}
                         draggable={false}
                       />
@@ -595,13 +509,10 @@ export default function TvorbaPage() {
                       selectedImage.name ||
                       `${selectedImage.type} ${selectedImage.id}`
                     }
-                    width={1920}
-                    height={1080}
                     className={`max-w-full max-h-[90vh] object-contain transition-opacity duration-300 ${
                       lightboxImageLoaded ? "opacity-100" : "opacity-0"
                     }`}
                     priority
-                    quality={95}
                     onLoad={() => setLightboxImageLoaded(true)}
                     draggable={false}
                   />

@@ -1,0 +1,6 @@
+# Build-time image pipeline (scripts/optimize_images.py).
+# Pillow has no runtime dependencies. The exact version is pinned because the
+# WebP encoder and LittleCMS version affect output bytes; the optimizer also
+# folds both versions into its cache fingerprint. Python itself is pinned by
+# PYTHON_VERSION in render.yaml.
+Pillow==11.3.0

@@ -16,6 +16,12 @@
 # next.js
 /.next/
 /out/
+/public/optimized/
+/public/sw.js
+/public/workbox-*.js
+/src/generated/
+/.python-deps/
+__pycache__/
 
 # production
 /build

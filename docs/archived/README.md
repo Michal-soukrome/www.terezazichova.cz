@@ -1,5 +1,7 @@
 # Archived Documentation
 
+> Everything here is historical. Several files also describe Vercel-hosted behaviour (Vercel Analytics, Speed Insights, `/_next/image`, Vercel Edge caching); the site is now a static export on Render. See `docs/guides/RENDER_MIGRATION.md`.
+
 This folder contains historical documentation that has been superseded by newer approaches but is kept for reference.
 
 ## 📜 Contents

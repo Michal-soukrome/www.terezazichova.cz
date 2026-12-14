@@ -41,9 +41,14 @@ Current, up-to-date documentation for the project:
 
 #### Image Management
 
-- **[IMAGE_OPTIMIZATION.md](./guides/IMAGE_OPTIMIZATION.md)** - Complete guide on how we handle image loading and optimization using Next.js built-ins
+- **[IMAGE_OPTIMIZATION.md](./guides/IMAGE_OPTIMIZATION.md)** - Build-time artwork variants and static image loading
 - **[IMAGE_ORGANIZATION.md](./guides/IMAGE_ORGANIZATION.md)** - Scalable image folder structure for multiple exhibitions
 - **[IMAGE_GUIDE.md](./guides/IMAGE_GUIDE.md)** - Guide for adding and managing images in the gallery
+
+#### Deployment
+
+- **[RENDER_MIGRATION.md](./guides/RENDER_MIGRATION.md)** - Migration report: audit, measurements, limitations
+- **[RENDER_DEPLOYMENT_CHECKLIST.md](./guides/RENDER_DEPLOYMENT_CHECKLIST.md)** - Preview checks, domain move and rollback
 
 #### Features & Configuration
 

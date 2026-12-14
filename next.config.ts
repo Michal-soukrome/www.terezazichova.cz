@@ -4,21 +4,12 @@ import withPWAInit from "@ducanh2912/next-pwa";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  output: "export",
   trailingSlash: false,
 
   // Production optimizations
   poweredByHeader: false,
   generateEtags: false,
-
-  // Image optimization
-  images: {
-    formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 31536000,
-    dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-  },
 
   // Experimental features
   experimental: {
@@ -33,9 +24,26 @@ const withPWA = withPWAInit({
   disable: process.env.NODE_ENV === "development",
   register: true,
   reloadOnOnline: true,
+  publicExcludes: ["!images/gallery/**/*", "!images/tvorba/**/*", "!images/ja/**/*", "!images/og-image.jpg", "!optimized/**/*"],
   workboxOptions: {
     disableDevLogs: true,
+    // Precache only what every page needs (HTML shell, JS, CSS, icons). Fonts
+    // are cached on first use by the font rule below and artwork variants on
+    // first view by the /optimized/ rule; precaching them all would make every
+    // first visit download files it never displays.
+    exclude: [/\.map$/, /^manifest.*\.js$/, /\.woff2?$/],
     runtimeCaching: [
+      {
+        // Variant file names contain a content hash, so a cached copy can
+        // never be stale: serve it without revalidating on every view.
+        urlPattern: /\/optimized\/.+\.webp$/i,
+        handler: "CacheFirst",
+        options: {
+          cacheName: "artwork-variants",
+          expiration: { maxEntries: 150, maxAgeSeconds: 30 * 24 * 60 * 60 },
+          cacheableResponse: { statuses: [200] },
+        },
+      },
       {
         urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
         handler: "CacheFirst",
@@ -57,14 +65,6 @@ const withPWA = withPWAInit({
         handler: "StaleWhileRevalidate",
         options: {
           cacheName: "static-image-assets",
-          expiration: { maxEntries: 64, maxAgeSeconds: 24 * 60 * 60 },
-        },
-      },
-      {
-        urlPattern: /\/_next\/image\?url=.+$/i,
-        handler: "StaleWhileRevalidate",
-        options: {
-          cacheName: "next-image",
           expiration: { maxEntries: 64, maxAgeSeconds: 24 * 60 * 60 },
         },
       },

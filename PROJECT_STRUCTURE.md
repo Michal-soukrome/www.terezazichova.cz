@@ -10,10 +10,10 @@ terezazichova/
 ├── 📄 CHANGELOG.md                 # Detailed changelog (NEW)
 ├── 📄 package.json                 # Dependencies and scripts
 ├── 📄 tsconfig.json                # TypeScript configuration
-├── 📄 next.config.ts               # Next.js configuration (image optimization)
+├── 📄 next.config.ts               # Next.js static export + PWA config
 ├── 📄 eslint.config.mjs            # ESLint rules
 ├── 📄 postcss.config.mjs           # PostCSS configuration
-├── 📄 netlify.toml                 # Netlify deployment config
+├── 📄 render.yaml                  # Render static deployment config
 ├── 📄 next-env.d.ts                # Next.js TypeScript definitions
 │
 ├── 📂 docs/                        # Documentation hub
@@ -23,7 +23,7 @@ terezazichova/
 │   │   ├── ARCHITECTURE_IMPROVEMENTS.md # Summary of architecture improvements
 │   │   ├── MIGRATION_GUIDE.md      # Migration guide for new architecture
 │   │   ├── ORGANIZATION_SUMMARY.md # Repository organization summary
-│   │   ├── IMAGE_OPTIMIZATION.md   # Current optimization approach (Next.js best practices)
+│   │   ├── IMAGE_OPTIMIZATION.md   # Build-time artwork variants
 │   │   ├── IMAGE_ORGANIZATION.md   # Scalable image folder structure
 │   │   ├── IMAGE_GUIDE.md          # How to add/manage images
 │   │   ├── PWA_GUIDE.md            # PWA setup
@@ -55,26 +55,20 @@ terezazichova/
 │   ├── 📂 hooks/                   # Custom React hooks (NEW)
 │   │   ├── 📄 index.ts             # Barrel export for all hooks
 │   │   ├── 📄 useIsMobile.ts       # Mobile viewport detection
-│   │   ├── 📄 useImageLoading.ts   # Image loading state management
 │   │   └── 📄 useGestures.ts       # Swipe and zoom gesture handling
 │   │
 │   ├── 📂 types/                   # TypeScript type definitions (NEW)
 │   │   └── 📄 index.ts             # Central type exports (Artwork, filters, etc.)
 │   │
 │   ├── 📂 components/              # Reusable components (legacy - migrate to features/)
-│   │   ├── AnimatedIcon.tsx        # Animated menu icon
 │   │   ├── ContentWrapper.tsx      # Layout wrapper
-│   │   ├── ImageGallery.tsx        # Gallery component
-│   │   ├── LoadingLink.tsx         # Link with loading state
 │   │   ├── LoadingProvider.tsx     # Loading context
-│   │   ├── RoutePreloader.tsx      # Route prefetching
+│   │   ├── OptimizedImage.tsx      # Responsive <img> from the generated manifest
 │   │   ├── Sidebar.tsx             # Navigation sidebar
 │   │   ├── SidebarLink.tsx         # Sidebar link component
-│   │   └── SimpleRouteLoader.tsx   # Simple loading indicator
 │   │
 │   └── 📂 lib/                     # Utilities and data
 │       ├── artworks.ts             # Artwork data structure
-│       └── images.ts               # Image utilities
 │
 ├── 📂 public/                      # Static assets
 │   ├── 📂 images/                  # Image assets
@@ -137,10 +131,10 @@ Root Level: 9 config files + 3 docs
 /docs/archived/: 4 historical docs + README
 /src/app/: 3 pages + 3 layouts/loading
 /src/features/: 3 feature folders (NEW - empty, ready for migration)
-/src/hooks/: 4 custom hooks (NEW)
+/src/hooks/: 3 custom hooks
 /src/types/: 1 type definition file (NEW)
-/src/components/: 9 components (to be migrated to features/)
-/src/lib/: 2 utility files
+/src/components/: 5 components (to be migrated to features/)
+/src/lib/: 1 data file
 
 ```
 
@@ -192,7 +186,7 @@ See [ARCHITECTURE.md](./docs/ARCHITECTURE.md) for detailed decisions.
 
 ### For Deployment
 
-- `netlify.toml` - Netlify configuration
+- `render.yaml` - Render static-site configuration
 - `public/manifest.json` - PWA manifest
 
 ---

@@ -8,7 +8,6 @@ import {
   ReactNode,
 } from "react";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
 
 interface LoadingContextType {
   isLoading: boolean;
@@ -31,31 +30,28 @@ interface LoadingProviderProps {
 }
 
 export const LoadingProvider = ({ children }: LoadingProviderProps) => {
-  const [isLoading, setIsLoading] = useState(false);
+  // Loading is tied to the path it started on, so it ends automatically when
+  // the route changes (no state reset inside an effect).
+  const [loadingPath, setLoadingPath] = useState<string | null>(null);
   const pathname = usePathname();
-
-  // Reset loading state when route changes
-  useEffect(() => {
-    setIsLoading(false);
-  }, [pathname]);
+  const isLoading = loadingPath === pathname;
 
   // Auto-stop loading if it takes too long (failsafe)
   useEffect(() => {
     if (isLoading) {
       const timeout = setTimeout(() => {
-        setIsLoading(false);
+        setLoadingPath(null);
       }, 5000);
 
       return () => clearTimeout(timeout);
     }
   }, [isLoading]);
-
   const startLoading = () => {
-    setIsLoading(true);
+    setLoadingPath(pathname);
   };
 
   const stopLoading = () => {
-    setIsLoading(false);
+    setLoadingPath(null);
   };
 
   return (

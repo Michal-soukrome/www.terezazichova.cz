@@ -39,7 +39,6 @@ src/
 Created reusable hooks:
 
 - `useIsMobile()` - Viewport detection (used in 2 pages)
-- `useImageLoading()` - Image state management
 - `useGestures()` - Swipe and zoom handling
 
 **Impact:** Eliminates ~50 lines of duplicate code
@@ -70,7 +69,7 @@ Created reusable hooks:
 ### Code Reusability
 
 - **Duplicate logic eliminated:** 50+ lines
-- **Hooks created:** 4 reusable hooks
+- **Hooks created:** 3 reusable hooks
 - **Type definitions:** 5 shared interfaces
 
 ### Scalability

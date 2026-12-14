@@ -1,11 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
 import Sidebar from "../components/Sidebar";
 import { LoadingProvider } from "../components/LoadingProvider";
 import ContentWrapper from "../components/ContentWrapper";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Analytics } from "@vercel/analytics/next";
 import { GoogleTagManager } from "@next/third-parties/google";
 
 const inter = Inter({
@@ -64,9 +62,9 @@ export const metadata: Metadata = {
       "Grafika, malba, kresba. Jsem Tereza Zichová a ráda vás vítám na mém webu, který se zaměřuje na mou tvorbu. Tak se pojďte podívat!",
     images: [
       {
-        url: "/images/og-image.jpg", // You'll need to add this image
-        width: 1200,
-        height: 630,
+        url: "/images/og-image.jpg",
+        width: 2560,
+        height: 1707,
         alt: "Tereza Zichová - Portfolio",
       },
     ],
@@ -79,7 +77,6 @@ export const metadata: Metadata = {
     images: ["/images/og-image.jpg"],
   },
   manifest: "/manifest.json",
-  themeColor: "#000000",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -96,6 +93,8 @@ export const metadata: Metadata = {
     ],
   },
 };
+
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function RootLayout({
   children,
@@ -128,8 +127,6 @@ export default function RootLayout({
             </div>
           </div>
         </LoadingProvider>
-        <Analytics />
-        <SpeedInsights />
         <GoogleTagManager gtmId="GTM-5PD8635G" />
       </body>
     </html>
